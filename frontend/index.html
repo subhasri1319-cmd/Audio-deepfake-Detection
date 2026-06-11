@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AudioGuard — Deepfake Audio Detector</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0b0f1a;
+      --surface: #121826;
+      --surface2: #121826;
+      --border: #1a1a2e;
+      --border2: #222238;
+      --text: #e5e7eb;
+      --muted: #4a4a6a;
+      --accent: #7c3aed;
+      --accent2: #a78bfa;
+      --accent-dim: #6c63ff15;
+      --real: #22d3a0;
+      --fake: #f43f5e;
+      --warn: #f59e0b;
+      --mono: 'Space Mono', monospace;
+      --sans: 'DM Sans', sans-serif;
+    }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      background-image:
+        linear-gradient(rgba(10,10,20,0.8), rgba(10,10,20,0.8)),
+        url("./image/m1.jpg");
+
+
+      background-size:cover;  
+    }
+
+    
+    .nav {
+      background: rgba(13,13,26,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 28px;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 58px;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .nav-brand {
+      font-family: var(--mono);
+      font-size: .95rem;
+      color: var(--accent2);
+      letter-spacing: 3px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .nav-brand::before {
+      content: '';
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%,100% { opacity: 1; box-shadow: 0 0 10px var(--accent); }
+      50% { opacity: .4; box-shadow: 0 0 4px var(--accent); }
+    }
+    .nav-tabs { display: flex; gap: 2px; }
+    .nav-tab {
+      padding: 7px 18px; border-radius: 8px;
+      border: none; background: transparent;
+      color: var(--muted); font-size: .85rem;
+      font-family: var(--sans); cursor: pointer;
+      transition: all .2s;
+    }
+    .nav-tab:hover { color: #ccc; background: #ffffff08; }
+    .nav-tab.active { color: var(--accent2); background: var(--accent-dim); }
+    .nav-right { display: flex; align-items: center; gap: 12px; }
+    .nav-user { font-size: .8rem; color: var(--muted); font-family: var(--mono); }
+
+    
+    .nav-clock {
+      font-family: var(--mono);
+      font-size: .78rem;
+      color: var(--accent2);
+      background: var(--accent-dim);
+      border: 1px solid var(--border2);
+      border-radius: 8px;
+      padding: 5px 12px;
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .nav-clock::before {
+      content: '';
+      display: inline-block;
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--real);
+      box-shadow: 0 0 6px var(--real);
+      animation: pulse-dot 1s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    .logout-btn {
+      padding: 6px 14px; border-radius: 8px;
+      border: 1px solid var(--border2); background: transparent;
+      color: var(--muted); font-size: .8rem;
+      font-family: var(--sans); cursor: pointer; transition: all .2s;
+    }
+    .logout-btn:hover { border-color: var(--fake); color: var(--fake); }
+
+    
+    .page { display: none; } .page.active { display: block; }
+    .tab-content { display: none; } .tab-content.active { display: block; }
+
+    
+    .auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 60px 80px; }
+    .auth-box {
+      width: 100%; max-width: 420px;
+      background: rgba(15,20,40,0.55);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 20px; padding: 40px 36px;
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.6),0 0 40px rgba(124,58,237,0.2);
+      position: relative; overflow: hidden;
+    }
+    .ai-left { max-width: 450px;color: white;}
+    
+
+.ai-left h1 {
+  font-size: 52px;
+  font-weight: 700;
+  background: linear-gradient(90deg, #7c3aed, #3b82f6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.ai-sub {
+  margin-top: 15px;
+  font-size: 18px;
+  color: #cbd5f5;
+}
+
+.ai-desc {
+  margin-top: 16px;
+  font-size: 15px;
+  color: #cbd5f5;
+  line-height: 1.7;
+  max-width: 420px;
+}
+.ai-features {
+  margin-top: 18px;
+}
+
+.ai-features span {
+  display: inline-block;
+  margin-right: 18px;
+  margin-top: 14px;
+  font-size: 13px;
+  color: #e5e7eb;
+  letter-spacing: 0.5px;
+  position: relative;
+}
+
+.ai-features span::before {
+  content: "•";
+  color: #7c3aed;
+  margin-right: 6px;
+}
+    .auth-box::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, #7c3aed,#3b82f6, transparent);
+    }
+    .auth-box h2 { font-size: 1.5rem; font-weight: 700; color: #fff; margin-bottom: 5px; }
+    .auth-box .sub { color: var(--muted); font-size: .88rem; margin-bottom: 30px; }
+    .field { margin-bottom: 18px; }
+    .field label { display: block; font-size: .78rem; color: var(--muted); margin-bottom: 7px; text-transform: uppercase; letter-spacing: 1px; font-family: var(--mono); }
+    .field input, .field select {
+      width: 100%; padding: 12px 15px;
+      background: var(--bg); border: 1px solid var(--border2);
+      border-radius: 10px; color: var(--text);
+      font-size: .92rem; font-family: var(--sans);
+      transition: border-color .2s;
+    }
+    .field input:focus, .field select:focus { outline: none; border-color: var(--accent); }
+    .field select option { background: var(--surface2); }
+    .pw-wrap { position: relative; }
+    .pw-wrap input { padding-right: 44px; }
+    .pw-toggle {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer; color: var(--muted);
+      display: flex; align-items: center; padding: 3px;
+    }
+    .pw-toggle:hover { color: var(--accent2); }
+    .strength-bar { height: 3px; border-radius: 2px; margin-top: 8px; background: var(--border); overflow: hidden; }
+    .strength-fill { height: 100%; border-radius: 2px; transition: width .3s, background .3s; }
+    .username-status { font-size: .76rem; margin-top: 5px; min-height: 16px; font-family: var(--mono); }
+    .username-status.ok { color: var(--real); }
+    .username-status.err { color: var(--fake); }
+    .username-status.checking { color: var(--muted); }
+    .auth-btn {
+      width: 100%; padding: 13px;
+      background: linear-gradient(135deg, var(--accent), #8b5cf6);
+      border: none; border-radius: 10px;
+      color: #fff; font-size: .95rem; font-weight: 600;
+      font-family: var(--sans); cursor: pointer;
+      transition: all .25s; margin-top: 6px;
+    }
+    .auth-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 24px #6c63ff40; }
+    .auth-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: none; }
+    .auth-links { margin-top: 22px; text-align: center; font-size: .86rem; color: var(--muted); }
+    .auth-links a { color: var(--accent2); cursor: pointer; text-decoration: none; }
+    .auth-links a:hover { text-decoration: underline; }
+    .auth-error {
+      background: #f43f5e10; border: 1px solid #f43f5e30;
+      border-radius: 8px; padding: 10px 14px;
+      color: #fb7185; font-size: .86rem;
+      margin-bottom: 18px; display: none;
+    }
+    .auth-error.visible { display: block; }
+
+    
+    .main-wrap { max-width: 960px; margin: 0 auto; padding: 36px 24px; }
+    .analyzer-wrap { max-width: 720px; margin: 0 auto; }
+
+    
+    .upload-zone {
+      border: 2px dashed var(--border2);
+      border-radius: 20px; padding: 60px 36px;
+      text-align: center; cursor: pointer;
+      transition: all .3s;
+      background: var(--surface);
+      position: relative; overflow: hidden;
+    }
+    .upload-zone:hover { border-color: var(--accent); background: var(--surface2); box-shadow: 0 0 40px #6c63ff10; }
+    .upload-zone.drag {
+      border-color: var(--accent); background: var(--surface2);
+      box-shadow: 0 0 0 4px #6c63ff18, 0 0 60px #6c63ff15;
+    }
+    .upload-icon { font-size: 3.4rem; margin-bottom: 18px; display: block; }
+    .upload-zone h3 { font-size: 1.15rem; color: #ccc; margin-bottom: 8px; }
+    .upload-zone p { color: var(--muted); font-size: .86rem; }
+    #fileInput { display: none; }
+
+    .file-card {
+      display: none; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px 18px; margin-top: 16px;
+      align-items: center; gap: 12px;
+    }
+    .file-card.visible { display: flex; }
+    .file-card-icon { font-size: 1.5rem; flex-shrink: 0; }
+    .file-card-name { flex: 1; font-size: .9rem; color: #ccc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .file-card-size { font-size: .78rem; color: var(--muted); flex-shrink: 0; font-family: var(--mono); }
+
+    audio { width: 100%; margin-top: 16px; border-radius: 10px; display: none; accent-color: var(--accent); }
+    audio.visible { display: block; }
+
+    .analyze-btn {
+      display: none; width: 100%; margin-top: 20px; padding: 16px;
+      background: linear-gradient(135deg, var(--accent), #8b5cf6);
+      border: none; border-radius: 12px;
+      color: #fff; font-size: 1rem; font-weight: 600;
+      font-family: var(--sans); cursor: pointer; letter-spacing: .5px;
+      transition: all .3s;
+    }
+    .analyze-btn.visible { display: block; }
+    .analyze-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px #6c63ff40; }
+    .analyze-btn:disabled { opacity: .6; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    
+    .loader { display: none; text-align: center; padding: 48px 20px; }
+    .loader.visible { display: block; }
+    .loader-rings {
+      position: relative; width: 60px; height: 60px;
+      margin: 0 auto 20px;
+    }
+    .loader-rings::before, .loader-rings::after {
+      content: '';
+      position: absolute; inset: 0;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      animation: spin .9s linear infinite;
+    }
+    .loader-rings::before { border-top-color: var(--accent); }
+    .loader-rings::after { border-bottom-color: var(--accent2); animation-direction: reverse; animation-duration: 1.3s; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loader p { color: var(--muted); font-size: .88rem; font-family: var(--mono); }
+
+    
+    .app-error {
+      display: none; background: #f43f5e10;
+      border: 1px solid #f43f5e30; border-radius: 12px;
+      padding: 14px 18px; color: #fb7185;
+      font-size: .9rem; margin-top: 20px;
+    }
+    .app-error.visible { display: block; }
+
+    
+    .result-panel {
+      display: none; margin-top: 28px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 32px 28px;
+      position: relative; overflow: hidden;
+    }
+    .result-panel.visible { display: block; animation: fadeUp .4s ease; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+    .result-panel::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    }
+    .result-panel.real-panel::before { background: linear-gradient(90deg, transparent, var(--real), transparent); }
+    .result-panel.fake-panel::before { background: linear-gradient(90deg, transparent, var(--fake), transparent); }
+
+    .verdict-row { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+    .verdict-label { font-family: var(--mono); font-size: 2.8rem; font-weight: 700; letter-spacing: 4px; line-height: 1; }
+    .verdict-label.real { color: var(--real); text-shadow: 0 0 30px #22d3a040; }
+    .verdict-label.fake { color: var(--fake); text-shadow: 0 0 30px #f43f5e40; }
+    .verdict-badge { padding: 6px 16px; border-radius: 20px; font-size: .85rem; font-weight: 600; font-family: var(--mono); }
+    .verdict-badge.real { background: #22d3a015; color: var(--real); border: 1px solid #22d3a035; }
+    .verdict-badge.fake { background: #f43f5e15; color: var(--fake); border: 1px solid #f43f5e35; }
+
+    .insight-box {
+      background: var(--surface2); border: 1px solid var(--border2);
+      border-radius: 10px; padding: 12px 16px;
+      font-size: .85rem; color: #aab; margin-bottom: 22px;
+      border-left: 3px solid var(--accent);
+    }
+
+    .conf-section { margin-bottom: 24px; }
+    .conf-label {
+      font-size: .72rem; color: var(--muted); text-transform: uppercase;
+      letter-spacing: 1.2px; margin-bottom: 8px;
+      display: flex; justify-content: space-between;
+      font-family: var(--mono);
+    }
+    .conf-label span { color: #ccc; font-size: .88rem; text-transform: none; letter-spacing: 0; font-weight: 700; }
+    .conf-bar { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+    .conf-fill { height: 100%; border-radius: 4px; transition: width 1.2s cubic-bezier(.4,0,.2,1); }
+    .conf-fill.real { background: linear-gradient(90deg, var(--real), #059669); }
+    .conf-fill.fake { background: linear-gradient(90deg, var(--fake), #be123c); }
+
+    .pills-row { display: flex; gap: 12px; margin-bottom: 22px; flex-wrap: wrap; }
+    .pill {
+      flex: 1; min-width: 110px;
+      background: var(--surface2); border: 1px solid var(--border2);
+      border-radius: 14px; padding: 18px 14px; text-align: center;
+    }
+    .pill-name { font-size: .65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 10px; font-family: var(--mono); }
+    .pill-pct { font-size: 1.9rem; font-weight: 700; line-height: 1; font-family: var(--mono); }
+    .pill-pct.high { color: var(--real); }
+    .pill-pct.mid  { color: var(--warn); }
+    .pill-pct.low  { color: var(--fake); }
+
+    .dl-btn {
+      width: 100%; padding: 12px;
+      background: transparent; border: 1px solid var(--border2);
+      border-radius: 10px; color: var(--accent2);
+      font-size: .88rem; font-family: var(--sans);
+      cursor: pointer; transition: all .25s; margin-bottom: 24px;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .dl-btn:hover { background: var(--accent-dim); border-color: var(--accent); }
+
+    .breakdown { border-top: 1px solid var(--border); padding-top: 24px; }
+    .breakdown-title { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 20px; font-family: var(--mono); }
+    .breakdown-row { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+    .breakdown-row:last-child { margin-bottom: 0; }
+    .breakdown-name { font-size: .84rem; color: #888; width: 160px; flex-shrink: 0; }
+    .breakdown-bar { flex: 1; height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+    .breakdown-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 3px; transition: width 1.2s cubic-bezier(.4,0,.2,1); }
+    .breakdown-pct { font-size: .82rem; color: #aaa; width: 44px; text-align: right; flex-shrink: 0; font-weight: 700; font-family: var(--mono); }
+
+    
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
+    .stat-card {
+      background: var(--surface); border-radius: 14px;
+      padding: 24px 20px; border: 1px solid var(--border); text-align: center;
+    }
+    .stat-num { font-size: 2.4rem; font-weight: 700; color: var(--accent2); font-family: var(--mono); }
+    .stat-num.real { color: var(--real); }
+    .stat-num.fake { color: var(--fake); }
+    .stat-lbl { font-size: .8rem; color: var(--muted); margin-top: 6px; text-transform: uppercase; letter-spacing: 1px; font-family: var(--mono); }
+
+    .latest-scores { display: flex; gap: 12px; margin-bottom: 28px; flex-wrap: wrap; }
+    .score-card {
+      flex: 1; min-width: 120px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; text-align: center;
+    }
+    .score-card .sc-label { font-size: .66rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; font-family: var(--mono); }
+    .score-card .sc-val { font-size: 1.7rem; font-weight: 700; color: var(--accent2); font-family: var(--mono); }
+    .score-card .sc-sub { font-size: .66rem; color: var(--muted); margin-top: 4px; }
+
+    .section-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .section-row h3 { font-size: .92rem; color: #bbb; }
+    .export-btn {
+      padding: 7px 16px; border-radius: 8px;
+      border: 1px solid var(--border2); background: transparent;
+      color: var(--accent2); font-size: .8rem; font-family: var(--sans);
+      cursor: pointer; transition: all .2s;
+    }
+    .export-btn:hover { background: var(--accent-dim); }
+
+    .history-wrap { background: var(--surface); border-radius: 14px; border: 1px solid var(--border); overflow: hidden; }
+    .history-table { width: 100%; border-collapse: collapse; }
+    .history-table th {
+      text-align: left; font-size: .68rem; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 1px;
+      padding: 11px 15px; border-bottom: 1px solid var(--border);
+      font-family: var(--mono);
+    }
+    .history-table td { padding: 12px 15px; font-size: .85rem; color: #888; border-bottom: 1px solid var(--border); }
+    .history-table tr:last-child td { border-bottom: none; }
+    .history-table tr:hover td { background: var(--surface2); }
+
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: .74rem; font-weight: 700; font-family: var(--mono); }
+    .badge.real { background: #22d3a015; color: var(--real); border: 1px solid #22d3a030; }
+    .badge.fake { background: #f43f5e15; color: var(--fake); border: 1px solid #f43f5e30; }
+
+    
+    .row-dl-btn {
+      padding: 4px 10px; border-radius: 6px;
+      border: 1px solid var(--border2); background: transparent;
+      color: var(--accent2); font-size: .72rem;
+      font-family: var(--mono); cursor: pointer;
+      transition: all .2s; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .row-dl-btn:hover { background: var(--accent-dim); border-color: var(--accent); }
+
+    .empty-state { text-align: center; padding: 56px 20px; color: var(--muted); font-size: .9rem; }
+    .empty-state .e-icon { font-size: 2.5rem; margin-bottom: 12px; display: block; }
+
+    
+    .profile-header {
+      display: flex; align-items: center; gap: 20px;
+      background: var(--surface); border-radius: 16px;
+      padding: 28px 30px; border: 1px solid var(--border);
+      margin-bottom: 24px; position: relative;
+    }
+    .profile-avatar {
+      width: 72px; height: 72px; border-radius: 50%;
+      background: var(--accent-dim); border: 2px solid var(--border2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.4rem; flex-shrink: 0; cursor: pointer;
+      transition: border-color .2s; user-select: none;
+    }
+    .profile-avatar:hover { border-color: var(--accent); }
+    .profile-name { font-size: 1.3rem; font-weight: 700; color: #fff; font-family: var(--mono); }
+    .profile-sub { font-size: .84rem; color: var(--muted); margin-top: 4px; }
+    .emoji-picker {
+      display: none; position: absolute; top: 100px; left: 28px;
+      background: #14142a; border: 1px solid var(--border2);
+      border-radius: 14px; padding: 14px 12px; z-index: 50;
+      box-shadow: 0 12px 48px #000000aa; width: 265px;
+    }
+    .emoji-picker.open { display: block; }
+    .emoji-picker-title { font-size: .68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; font-family: var(--mono); }
+    .emoji-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+    .emoji-opt { font-size: 1.3rem; cursor: pointer; text-align: center; padding: 5px; border-radius: 6px; transition: background .15s; }
+    .emoji-opt:hover { background: var(--accent-dim); }
+
+    .profile-box {
+      max-width: 500px; background: var(--surface);
+      border-radius: 16px; padding: 28px; border: 1px solid var(--border); margin-bottom: 20px;
+    }
+    .profile-box h3 { font-size: .92rem; color: #bbb; margin-bottom: 20px; font-family: var(--mono); letter-spacing: 1px; text-transform: uppercase; }
+    .profile-ok {
+      background: #22d3a010; border: 1px solid #22d3a030;
+      border-radius: 8px; padding: 10px 14px;
+      color: var(--real); font-size: .86rem;
+      margin-bottom: 16px; display: none;
+    }
+    .profile-ok.visible { display: block; }
+
+    
+    .toast-wrap { position: fixed; bottom: 24px; right: 24px; display: flex; flex-direction: column; gap: 10px; z-index: 999; pointer-events: none; }
+    .toast {
+      padding: 12px 18px; border-radius: 10px; font-size: .85rem;
+      background: var(--surface2); border: 1px solid var(--border2);
+      color: #bbb; animation: slideIn .3s ease; max-width: 300px;
+      pointer-events: auto; font-family: var(--mono);
+    }
+    .toast.success { border-color: #22d3a040; color: var(--real); }
+    .toast.error { border-color: #f43f5e40; color: #fb7185; }
+    @keyframes slideIn { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+    
+    .timeout-banner {
+      display: none; position: fixed; top: 0; left: 0; right: 0;
+      background: #f59e0b10; border-bottom: 1px solid #f59e0b30;
+      padding: 10px 20px; text-align: center;
+      font-size: .85rem; color: var(--warn); z-index: 200;
+    }
+    .timeout-banner.visible { display: block; }
+    .timeout-banner button {
+      margin-left: 12px; padding: 4px 12px; border-radius: 6px;
+      border: 1px solid #f59e0b40; background: transparent;
+      color: var(--warn); cursor: pointer; font-size: .82rem;
+    }
+
+    
+    @media (max-width: 620px) {
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .pills-row { flex-wrap: wrap; }
+      .nav-tab { padding: 6px 10px; font-size: .78rem; }
+      .verdict-label { font-size: 2rem; }
+      .breakdown-name { width: 110px; }
+      .auth-box { padding: 30px 22px; }
+      .main-wrap { padding: 24px 14px; }
+      .nav-clock { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="timeout-banner" id="timeoutBanner">
+  Session expires in 2 minutes.
+  <button onclick="resetTimer()">Stay logged in</button>
+</div>
+<div class="toast-wrap" id="toastWrap"></div>
+
+
+<div class="page active" id="pageLogin">
+  <div class="auth-wrap">
+
+    
+    <div class="ai-left">
+      <h1>AudioGuard</h1>
+      <p class="ai-sub">AI-Powered Deepfake Audio Detection</p>
+      <p class="ai-desc">
+        Detect fake or manipulated audio using advanced machine learning 
+        with high accuracy and security.
+      </p>
+
+      <div class="ai-features">
+        <span> Fast</span>
+        <span> Accurate</span>
+        <span>Secure</span>
+      </div>
+    </div>
+
+    
+    <div class="auth-box">
+      <h2>Welcome back</h2>
+      <p class="sub">Sign in to AudioGuard</p>
+      
+      <div class="auth-error" id="loginError"></div>
+
+      <div class="field">
+        <label>Username</label>
+        <input type="text" id="loginUser" placeholder="your username">
+      </div>
+
+      <div class="field">
+        <label>Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="loginPass" placeholder="••••••••">
+        </div>
+      </div>
+
+      <div class="rememberMe" .remember-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.remember-row input {
+  width: 16px;
+  height: 16px;
+  accent-color: #7c3aed;
+  cursor: pointer;
+}
+
+.remember-row label {
+  font-size: 0.85rem;
+  color: #cbd5f5;
+  cursor: pointer;
+}>
+        <input type="checkbox" id="rememberMe">
+        <label for="rememberMe">Remember me</label>
+      </div>
+
+      <button class="auth-btn" id="loginBtn" onclick="doLogin()">Sign In</button>
+
+      <div class="auth-links">
+        <a onclick="showPage('pageForgot')">Forgot password?</a> ·
+        <a onclick="showPage('pageRegister')">Create account</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="page" id="pageRegister">
+  <div class="auth-wrap"><div class="auth-box">
+    <h2>Create account</h2>
+    <p class="sub">Join AudioGuard</p>
+    <div class="auth-error" id="regError"></div>
+    <div class="field"><label>Username</label>
+      <input type="text" id="regUser" placeholder="3–20 chars, letters/numbers/_" oninput="checkUsername()" autocomplete="username">
+      <div class="username-status" id="usernameStatus"></div>
+    </div>
+    <div class="field"><label>Password</label>
+      <div class="pw-wrap">
+        <input type="password" id="regPass" placeholder="Min 8 chars, upper, lower, number, symbol" oninput="updateStrength()" autocomplete="new-password">
+        <button class="pw-toggle" type="button" onclick="togglePw('regPass',this)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <div class="strength-bar"><div class="strength-fill" id="strengthFill" style="width:0%"></div></div>
+    </div>
+    <div class="field"><label>Security Question</label>
+      <select id="regQ">
+        <option value="">Select a question...</option>
+        <option>What was the name of your first pet?</option>
+        <option>What city were you born in?</option>
+        <option>What is your mother's maiden name?</option>
+        <option>What was the name of your first school?</option>
+        <option>What is your favourite book?</option>
+      </select>
+    </div>
+    <div class="field"><label>Security Answer</label><input type="text" id="regA" placeholder="Your answer"></div>
+    <button class="auth-btn" id="regBtn" onclick="doRegister()">Create Account</button>
+    <div class="auth-links"><a onclick="showPage('pageLogin')">Already have an account? Sign in</a></div>
+  </div></div>
+</div>
+
+
+<div class="page" id="pageForgot">
+  <div class="auth-wrap"><div class="auth-box">
+    <h2>Reset password</h2>
+    <p class="sub">Answer your security question</p>
+    <div class="auth-error" id="forgotError"></div>
+    <div id="forgotStep1">
+      <div class="field"><label>Username</label><input type="text" id="forgotUser" placeholder="your username"></div>
+      <button class="auth-btn" onclick="doForgotStep1()">Continue</button>
+    </div>
+    <div id="forgotStep2" style="display:none">
+      <p style="color:#aab;font-size:.9rem;margin-bottom:18px;padding:12px 14px;background:var(--surface2);border-radius:8px;border:1px solid var(--border2)" id="forgotQuestion"></p>
+      <div class="field"><label>Your Answer</label><input type="text" id="forgotAnswer" placeholder="Security answer"></div>
+      <div class="field"><label>New Password</label>
+        <div class="pw-wrap"><input type="password" id="forgotNewPass" placeholder="New password">
+          <button class="pw-toggle" type="button" onclick="togglePw('forgotNewPass',this)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+      <button class="auth-btn" onclick="doForgotStep2()">Reset Password</button>
+    </div>
+    <div class="auth-links"><a onclick="showPage('pageLogin')">← Back to sign in</a></div>
+  </div></div>
+</div>
+
+
+<div class="page" id="pageApp">
+
+  <nav class="nav">
+    <span class="nav-brand">AUDIOGUARD</span>
+    <div class="nav-tabs">
+      <button class="nav-tab active" data-tab="tabDashboard" onclick="showTab('tabDashboard',this)">Dashboard</button>
+      <button class="nav-tab" data-tab="tabAnalyzer" onclick="showTab('tabAnalyzer',this)">Analyzer</button>
+      <button class="nav-tab" data-tab="tabSetting" onclick="showTab('tabsetting',this)">Setting</button>
+    </div>
+    <div class="nav-right">
+      <div class="nav-clock" id="navClock">00:00:00</div>
+      <span class="nav-user" id="navUser"></span>
+      <button class="logout-btn" onclick="doLogout()">Sign out</button>
+    </div>
+  </nav>
+
+  
+  <div class="tab-content active" id="tabDashboard">
+    <div class="main-wrap">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-num" id="statTotal">0</div><div class="stat-lbl">Total Scans</div></div>
+        <div class="stat-card"><div class="stat-num real" id="statReal">0</div><div class="stat-lbl">Real</div></div>
+        <div class="stat-card"><div class="stat-num fake" id="statFake">0</div><div class="stat-lbl">Fake</div></div>
+      </div>
+      <div class="latest-scores" id="latestScores" style="display:none">
+        <div class="score-card"><div class="sc-label">Entropy Score</div><div class="sc-val" id="dashEntropy">—</div><div class="sc-sub">Latest scan</div></div>
+        <div class="score-card"><div class="sc-label">Format Consistency</div><div class="sc-val" id="dashFormat">—</div><div class="sc-sub">Latest scan</div></div>
+        <div class="score-card"><div class="sc-label">Frequency Profile</div><div class="sc-val" id="dashFreq">—</div><div class="sc-sub">Latest scan</div></div>
+      </div>
+      <div class="section-row">
+        <h3>Recent Activity</h3>
+        <button class="export-btn" onclick="exportHistory()">Export All JSON</button>
+      </div>
+      <div class="history-wrap">
+        <table class="history-table">
+          <thead><tr><th>File</th><th>Result</th><th>Confidence</th><th>Entropy</th><th>Format</th><th>Frequency</th><th>Date</th><th>Report</th></tr></thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+        <div class="empty-state" id="emptyState">
+          <span class="e-icon">🎵</span>
+          No analyses yet — go to the Analyzer tab to get started.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="tab-content" id="tabAnalyzer">
+    <div class="main-wrap"><div class="analyzer-wrap">
+      <div class="upload-zone" id="uploadZone">
+        <span class="upload-icon">🎵</span>
+        <h3>Drop your audio file here</h3>
+        <p>or click to browse &nbsp;·&nbsp; .wav and .mp3 supported</p>
+        <input type="file" id="fileInput" accept=".wav,.mp3">
+      </div>
+      <div class="file-card" id="fileCard">
+        <div class="file-card-icon" id="fileCardIcon">🎵</div>
+        <div class="file-card-name" id="fileCardName"></div>
+        <div class="file-card-size" id="fileCardSize"></div>
+      </div>
+      <audio id="audioPreview" controls></audio>
+      <button class="analyze-btn" id="analyzeBtn">Analyze Audio</button>
+      <div class="loader" id="loader">
+        <div class="loader-rings"></div>
+        <p>Analyzing your audio…</p>
+      </div>
+      <div class="app-error" id="appError"></div>
+
+      <div class="result-panel" id="resultPanel">
+        <div class="verdict-row">
+          <div class="verdict-label" id="verdictLabel"></div>
+          <div class="verdict-badge" id="verdictBadge"></div>
+        </div>
+        <div class="insight-box" id="insightBox"></div>
+        <div class="conf-section">
+          <div class="conf-label">Model Confidence <span id="confPct"></span></div>
+          <div class="conf-bar"><div class="conf-fill" id="confFill" style="width:0%"></div></div>
+        </div>
+        <div class="pills-row">
+          <div class="pill"><div class="pill-name">Entropy Score</div><div class="pill-pct" id="pillEntropy">—</div></div>
+          <div class="pill"><div class="pill-name">Format Consistency</div><div class="pill-pct" id="pillFormat">—</div></div>
+          <div class="pill"><div class="pill-name">Frequency Profile</div><div class="pill-pct" id="pillFreq">—</div></div>
+        </div>
+        <button class="dl-btn" id="dlBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Download JSON Report
+        </button>
+        <div class="breakdown">
+          <div class="breakdown-title">Contributing Factors</div>
+          <div class="breakdown-row">
+            <div class="breakdown-name">Entropy Score</div>
+            <div class="breakdown-bar"><div class="breakdown-fill" id="bEntropy" style="width:0%"></div></div>
+            <div class="breakdown-pct" id="bEntropyPct"></div>
+          </div>
+          <div class="breakdown-row">
+            <div class="breakdown-name">Format Consistency</div>
+            <div class="breakdown-bar"><div class="breakdown-fill" id="bFormat" style="width:0%"></div></div>
+            <div class="breakdown-pct" id="bFormatPct"></div>
+          </div>
+          <div class="breakdown-row">
+            <div class="breakdown-name">Frequency Profile</div>
+            <div class="breakdown-bar"><div class="breakdown-fill" id="bFreq" style="width:0%"></div></div>
+            <div class="breakdown-pct" id="bFreqPct"></div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  
+  <div class="tab-content" id="tabsetting">
+    <div class="main-wrap">
+      <div class="profile-header">
+        <div class="profile-avatar" id="profileAvatarBtn" onclick="toggleEmojiPicker(event)">
+          <span id="profileEmoji">🎧</span>
+        </div>
+        <div>
+          <div class="profile-name" id="profileName"></div>
+          <div class="profile-sub">Manage your account settings</div>
+        </div>
+        <div class="emoji-picker" id="emojiPicker">
+          <div class="emoji-picker-title">Choose your avatar</div>
+          <div class="emoji-grid" id="emojiGrid"></div>
+        </div>
+      </div>
+
+      <div class="setting-box">
+        <h3>Change Password</h3>
+        <div class="profile-ok" id="pwOk">Password updated successfully.</div>
+        <div class="auth-error" id="pwErr"></div>
+        <div class="field"><label>Current Password</label>
+          <div class="pw-wrap"><input type="password" id="oldPass" placeholder="Current password">
+            <button class="pw-toggle" type="button" onclick="togglePw('oldPass',this)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="field"><label>New Password</label>
+          <div class="pw-wrap"><input type="password" id="newPass" placeholder="New password">
+            <button class="pw-toggle" type="button" onclick="togglePw('newPass',this)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <button class="auth-btn" onclick="doChangePassword()">Update Password</button>
+      </div>
+
+      <div class="setting-box">
+        <h3>Update Security Question</h3>
+        <div class="profile-ok" id="sqOk">Security question updated.</div>
+        <div class="auth-error" id="sqErr"></div>
+        <div class="field"><label>Current Password (to confirm)</label>
+          <div class="pw-wrap"><input type="password" id="sqPass" placeholder="Current password">
+            <button class="pw-toggle" type="button" onclick="togglePw('sqPass',this)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="field"><label>New Security Question</label>
+          <select id="sqQ">
+            <option value="">Select a question...</option>
+            <option>What was the name of your first pet?</option>
+            <option>What city were you born in?</option>
+            <option>What is your mother's maiden name?</option>
+            <option>What was the name of your first school?</option>
+            <option>What is your favourite book?</option>
+          </select>
+        </div>
+        <div class="field"><label>New Answer</label><input type="text" id="sqA" placeholder="Your answer"></div>
+        <button class="auth-btn" onclick="doUpdateSecurity()">Update Security Question</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const BASE = "http://127.0.0.1:5000";
+
+let currentUser = null;
+let selectedFile = null;
+
+
+function $(id){ return document.getElementById(id); }
+
+
+function showPage(id){
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  $(id).classList.add("active");
+}
+
+function showTab(id, btn){
+  document.querySelectorAll(".tab-content").forEach(t => t.classList.remove("active"));
+  document.querySelectorAll(".nav-tab").forEach(t => t.classList.remove("active"));
+
+  $(id).classList.add("active");
+  btn.classList.add("active");
+
+  if(id === "tabDashboard"){
+    loadDashboard(); // 🔥 important
+  }
+}
+
+
+async function doLogin(){
+  const username = $("loginUser").value.trim();
+  const password = $("loginPass").value;
+
+  const res = await fetch(`${BASE}/auth/login`, {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    credentials:"include",
+    body: JSON.stringify({username, password})
+  });
+
+  const data = await res.json();
+
+  if(!res.ok){
+    $("loginError").textContent = data.error;
+    $("loginError").classList.add("visible");
+    return;
+  }
+
+  currentUser = username;
+  $("navUser").textContent = username;
+
+  showPage("pageApp");
+  loadDashboard();
+}
+
+async function doRegister(){
+  const username = $("regUser").value.trim();
+  const password = $("regPass").value;
+  const q = $("regQ").value;
+  const a = $("regA").value;
+
+  const res = await fetch(`${BASE}/auth/register`,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    credentials:"include",
+    body: JSON.stringify({
+      username,
+      password,
+      security_question:q,
+      security_answer:a
+    })
+  });
+
+  const data = await res.json();
+
+  if(!res.ok){
+    $("regError").textContent = data.error;
+    $("regError").classList.add("visible");
+    return;
+  }
+
+  showPage("pageApp");
+  loadDashboard();
+}
+
+async function doLogout(){
+  await fetch(`${BASE}/auth/logout`,{
+    method:"POST",
+    credentials:"include"
+  });
+
+  showPage("pageLogin");
+}
+
+
+async function checkSession(){
+  try{
+    const res = await fetch(`${BASE}/auth/me`,{
+      credentials:"include"
+    });
+
+    if(res.ok){
+      const data = await res.json();
+      showPage("pageApp");
+      $("navUser").textContent = data.username;
+      $("profileName").textContent = data.username;
+      loadDashboard();
+    }
+  }catch(e){}
+}
+checkSession();
+
+
+$("uploadZone").addEventListener("click", ()=>{
+  $("fileInput").click();
+});
+
+$("fileInput").addEventListener("change", (e)=>{
+  selectedFile = e.target.files[0];
+  if(!selectedFile) return;
+
+  $("fileCard").classList.add("visible");
+  $("fileCardName").textContent = selectedFile.name;
+  $("fileCardSize").textContent = (selectedFile.size/1024).toFixed(1)+" KB";
+
+  const url = URL.createObjectURL(selectedFile);
+  $("audioPreview").src = url;
+  $("audioPreview").classList.add("visible");
+
+  $("analyzeBtn").classList.add("visible");
+});
+
+
+$("analyzeBtn").addEventListener("click", async ()=>{
+  if(!selectedFile) return;
+
+  const formData = new FormData();
+  formData.append("file", selectedFile);
+
+  $("loader").classList.add("visible");
+  $("resultPanel").classList.remove("visible");
+
+  try{
+    const res = await fetch(`${BASE}/analyze`,{
+      method:"POST",
+      credentials:"include",
+      body: formData
+    });
+
+    const data = await res.json();
+    $("loader").classList.remove("visible");
+
+    if(!res.ok){
+      $("appError").textContent = data.error;
+      $("appError").classList.add("visible");
+      return;
+    }
+
+    showResult(data);
+    loadDashboard(); 
+
+  }catch(err){
+    console.error(err);
+    $("loader").classList.remove("visible");
+  }
+});
+
+
+function showResult(data){
+  const isFake = data.prediction === "FAKE";
+
+  $("resultPanel").classList.add("visible");
+
+  $("verdictLabel").textContent = data.prediction;
+  $("verdictLabel").className = "verdict-label " + (isFake ? "fake":"real");
+
+  $("verdictBadge").textContent = isFake ? "Synthetic Audio" : "Authentic Audio";
+  $("verdictBadge").className = "verdict-badge " + (isFake ? "fake":"real");
+
+  const conf = (data.confidence * 100).toFixed(2);
+  $("confPct").textContent = conf + "%";
+  $("confFill").style.width = conf + "%";
+
+  $("pillEntropy").textContent = data.breakdown.entropy_score;
+  $("pillFormat").textContent = data.breakdown.format_consistency;
+  $("pillFreq").textContent = data.breakdown.frequency_profile;
+
+  $("bEntropy").style.width = data.breakdown.entropy_score * 100 + "%";
+  $("bFormat").style.width = data.breakdown.format_consistency * 100 + "%";
+  $("bFreq").style.width = data.breakdown.frequency_profile * 100 + "%";
+
+  $("bEntropyPct").textContent = (data.breakdown.entropy_score * 100).toFixed(1)+"%";
+  $("bFormatPct").textContent = (data.breakdown.format_consistency * 100).toFixed(1)+"%";
+  $("bFreqPct").textContent = (data.breakdown.frequency_profile * 100).toFixed(1)+"%";
+}
+
+
+async function loadDashboard(){
+  try{
+    const res = await fetch(`${BASE}/auth/me`,{
+      credentials:"include"
+    });
+
+    const data = await res.json();
+    if(!res.ok) return;
+
+    const history = data.history || [];
+
+    $("statTotal").textContent = history.length;
+
+    let real = 0, fake = 0;
+    history.forEach(h=>{
+      if(h.prediction === "REAL") real++;
+      else fake++;
+    });
+
+    $("statReal").textContent = real;
+    $("statFake").textContent = fake;
+
+    const tbody = $("historyBody");
+    tbody.innerHTML = "";
+
+    if(history.length === 0){
+      $("emptyState").style.display = "block";
+      return;
+    }
+
+    $("emptyState").style.display = "none";
+
+    history.forEach(item=>{
+      const tr = document.createElement("tr");
+
+      tr.innerHTML = `
+        <td>${item.filename}</td>
+        <td><span class="badge ${item.prediction.toLowerCase()}">${item.prediction}</span></td>
+        <td>${(item.confidence*100).toFixed(2)}%</td>
+        <td>${item.breakdown.entropy_score}</td>
+        <td>${item.breakdown.format_consistency}</td>
+        <td>${item.breakdown.frequency_profile}</td>
+        <td>${new Date(item.timestamp).toLocaleString()}</td>
+        <td><button onclick='downloadRow(${JSON.stringify(item)})'>⬇</button></td>
+      `;
+
+      tbody.appendChild(tr);
+    });
+
+  }catch(err){
+    console.error(err);
+  }
+}
+
+
+function downloadRow(item){
+  const blob = new Blob([JSON.stringify(item,null,2)],{type:"application/json"});
+  const url = URL.createObjectURL(blob);
+
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "report.json";
+  a.click();
+}
+</script>
+</body>
+</html>

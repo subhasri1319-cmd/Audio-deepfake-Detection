@@ -1,0 +1,266 @@
+{
+  "a0793c4eebb55cb03f3bd491815a293894e71e5a3ebf3b2f1e9f5996b6118dc3": {
+    "display_name": "subha",
+    "password": "$2b$12$XTj2uxNQ5MiBfbBp7RUNiOU8fTh22LRiMl71JAFSqkot4F10fkI/i",
+    "secret_q": "What was the name of your first pet?",
+    "secret_a": "$2b$12$MonDugh8LNBLt/KVa9otae.foExOAsc8/xvEQkTTJSVAiJGiZr1FC",
+    "history": [
+      {
+        "filename": "AUDIO-2026-04-12-12-15-32.m4a.wav",
+        "prediction": "REAL",
+        "confidence": 0.7731,
+        "uncertain": false,
+        "breakdown": {
+          "entropy_score": 0.9955,
+          "format_consistency": 0.7104,
+          "frequency_profile": 0.5377
+        },
+        "timestamp": "2026-05-04T15:33:23.007553"
+      },
+      {
+        "filename": "Alg_3_6197.wav",
+        "prediction": "FAKE",
+        "confidence": 0.9998,
+        "uncertain": false,
+        "breakdown": {
+          "entropy_score": 0.9949,
+          "format_consistency": 0.6707,
+          "frequency_profile": 0.4547
+        },
+        "timestamp": "2026-05-02T09:54:35.736666"
+      },
+      {
+        "filename": "real_1001.wav",
+        "prediction": "REAL",
+        "confidence": 0.9965,
+        "uncertain": false,
+        "breakdown": {
+          "entropy_score": 0.9905,
+          "format_consistency": 0.7328,
+          "frequency_profile": 0.5511
+        },
+        "timestamp": "2026-05-02T09:51:54.271788"
+      },
+      {
+        "filename": "real_10000.wav",
+        "prediction": "REAL",
+        "confidence": 0.9995,
+        "uncertain": false,
+        "breakdown": {
+          "entropy_score": 0.9958,
+          "format_consistency": 0.6876,
+          "frequency_profile": 0.6137
+        },
+        "timestamp": "2026-05-02T09:51:37.293496"
+      },
+      {
+        "file": "real_10020.wav",
+        "prediction": "REAL",
+        "confidence": 69.9,
+        "breakdown": {
+          "entropy_score": 0.0973,
+          "format_consistency": 0.6842,
+          "frequency_profile": 0.4265
+        },
+        "timestamp": "2026-04-30T07:17:30.941799"
+      },
+      {
+        "file": "Alg_3_6200.wav",
+        "prediction": "FAKE",
+        "confidence": 82.4,
+        "breakdown": {
+          "entropy_score": 0.0932,
+          "format_consistency": 0.6731,
+          "frequency_profile": 0.3035
+        },
+        "timestamp": "2026-04-30T08:40:42.546187"
+      },
+      {
+        "file": "real.mp3",
+        "prediction": "REAL",
+        "confidence": 67.0,
+        "breakdown": {
+          "entropy_score": 0.0847,
+          "format_consistency": 0.6988,
+          "frequency_profile": 0.3812
+        },
+        "timestamp": "2026-04-30T08:41:15.363810"
+      },
+      {
+        "file": "ElevenLabs_2026-04-11T07_36_09_Roger - Laid-Back, Casual, Resonant_pre_sp100_s50_sb75_se0_b_m2.wav",
+        "prediction": "FAKE",
+        "confidence": 70.2,
+        "breakdown": {
+          "entropy_score": 0.1125,
+          "format_consistency": 0.6634,
+          "frequency_profile": 0.3321
+        },
+        "timestamp": "2026-04-30T08:41:26.823728"
+      }
+    ],
+    "stats": {
+      "total": 4,
+      "real": 2,
+      "fake": 2
+    },
+    "failed_attempts": 0,
+    "locked_until": null,
+    "last_login": "2026-05-04T15:39:44.166071"
+  },
+  "9a70b6f399d507d33a89d58ab6ca167262756a300fd55cc751fbd1d4bd2fce9a": {
+    "display_name": "abirami",
+    "password": "$2b$12$w1SZ1zVGtpCYN033vuI5OuGxSLcqFayB9StbJblwXReCEROD1T2me",
+    "secret_q": "What is your favourite book?",
+    "secret_a": "$2b$12$/7CmRpqjCdxDRzY6bEHj4.hbdFDQzHLNdpvHyn4Wpk3XTBEXDiYMa",
+    "history": [
+      {
+        "file": "Alg_3_6200.wav",
+        "prediction": "FAKE",
+        "confidence": 82.4,
+        "breakdown": {
+          "entropy_score": 0.0932,
+          "format_consistency": 0.6731,
+          "frequency_profile": 0.3035
+        },
+        "timestamp": "2026-04-30T07:57:07.851868"
+      }
+    ],
+    "stats": {
+      "total": 1,
+      "real": 0,
+      "fake": 1
+    }
+  },
+  "45ddf2052def539de5d14aeb34b00d9692dcba146e357e8cad563361e254525f": {
+    "display_name": "Subhasri",
+    "password": "$2b$12$3QS0bVPwM17VR3t8ugVsI.2ZM6SiEzsGa1Wpn8/saV7scft2oM5By",
+    "secret_q": "What was the name of your first pet?",
+    "secret_a": "$2b$12$0uf8TdVKgBl9Y9ssE/M3uuD7qvubrlkCCaFk446AWF2SGykihVQMO",
+    "history": [],
+    "stats": {
+      "total": 0,
+      "real": 0,
+      "fake": 0
+    },
+    "failed_attempts": 2
+  },
+  "044eeaade8c6a687b34902001b898f62b5621f7461c2acd4220388b5bbbecde2": {
+    "password": "$2b$12$6Jq02kopiBdlKDzhWPGRUOpvz3mxtGpW./ntITkSXu1u9iDCgzJlO",
+    "security_question": "What was the name of your first pet?",
+    "security_answer": "$2b$12$x.DbCIIV3bstCxUmhW2zzuudBM57VZx4lnheqczzax473wF/kNzES",
+    "avatar": "\ud83c\udfb5",
+    "history": [],
+    "created_at": "2026-05-16T09:18:45.984205",
+    "last_login": null,
+    "failed_attempts": 0,
+    "locked_until": null
+  },
+  "923f68a01ffdad04f9af67a4d8f801e71b93809c758fb70f2903cd984468f86a": {
+    "password": "$2b$12$uElLxCMstU7eI0rPHwPT9OBXALE/E73ep2UCNgYPeua/.cHoLo1Z2",
+    "security_question": "What was the name of your first pet?",
+    "security_answer": "$2b$12$OKn.fAK3B/PCq7Lo/BWd0.xEb.LQL0/B8ANn50nTCu0v5NK7qhjN.",
+    "avatar": "\ud83c\udfb5",
+    "history": [
+      {
+        "filename": "real_113.wav",
+        "prediction": "REAL",
+        "confidence": 0.9984,
+        "uncertain": false,
+        "breakdown": {
+          "entropy_score": 0.9941,
+          "format_consistency": 0.6656,
+          "frequency_profile": 0.5854
+        },
+        "timestamp": "2026-05-16T09:48:10.863836"
+      },
+      {
+        "filename": "real_113.wav",
+        "prediction": "REAL",
+        "confidence": 0.9984,
+        "uncertain": false,
+        "breakdown": {
+          "entropy_score": 0.9941,
+          "format_consistency": 0.6656,
+          "frequency_profile": 0.5854
+        },
+        "timestamp": "2026-05-16T09:48:10.253954"
+      },
+      {
+        "filename": "real_113.wav",
+        "prediction": "REAL",
+        "confidence": 0.9984,
+        "uncertain": false,
+        "breakdown": {
+          "entropy_score": 0.9941,
+          "format_consistency": 0.6656,
+          "frequency_profile": 0.5854
+        },
+        "timestamp": "2026-05-16T09:48:10.161743"
+      },
+      {
+        "filename": "real_113.wav",
+        "prediction": "REAL",
+        "confidence": 0.9984,
+        "uncertain": false,
+        "breakdown": {
+          "entropy_score": 0.9941,
+          "format_consistency": 0.6656,
+          "frequency_profile": 0.5854
+        },
+        "timestamp": "2026-05-16T09:48:10.142488"
+      },
+      {
+        "filename": "real_113.wav",
+        "prediction": "REAL",
+        "confidence": 0.9984,
+        "uncertain": false,
+        "breakdown": {
+          "entropy_score": 0.9941,
+          "format_consistency": 0.6656,
+          "frequency_profile": 0.5854
+        },
+        "timestamp": "2026-05-16T09:48:10.112254"
+      },
+      {
+        "filename": "real_113.wav",
+        "prediction": "REAL",
+        "confidence": 0.9984,
+        "uncertain": false,
+        "breakdown": {
+          "entropy_score": 0.9941,
+          "format_consistency": 0.6656,
+          "frequency_profile": 0.5854
+        },
+        "timestamp": "2026-05-16T09:48:10.091255"
+      }
+    ],
+    "created_at": "2026-05-16T09:47:38.562450",
+    "last_login": null,
+    "failed_attempts": 0,
+    "locked_until": null
+  },
+  "0ecd34dbc1fe6ed07cbe76c880895dc1b42da7f59b3845e8dc91197283c7c9da": {
+    "password": "$2b$12$pP2NdGKlg5/PtgNCLe7mi.VpGv/msWGz7RdhV8bOeMtkxQn3OhGJ2",
+    "security_question": "What is your favourite book?",
+    "security_answer": "$2b$12$k710dOag8tsN482gbgvyueAfi3ylHkBAVyx6jPp3GQRJWkxqO1uY6",
+    "avatar": "\ud83c\udfb5",
+    "history": [
+      {
+        "filename": "real_10000.wav",
+        "prediction": "REAL",
+        "confidence": 0.9995,
+        "uncertain": false,
+        "breakdown": {
+          "entropy_score": 0.9958,
+          "format_consistency": 0.6876,
+          "frequency_profile": 0.6137
+        },
+        "timestamp": "2026-06-10T06:08:13.136859"
+      }
+    ],
+    "created_at": "2026-06-10T06:07:32.827182",
+    "last_login": null,
+    "failed_attempts": 0,
+    "locked_until": null
+  }
+}

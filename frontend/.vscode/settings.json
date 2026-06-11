@@ -1,0 +1,8 @@
+{
+  "liveServer.settings.ignoreFiles": [
+    "**/*.json",
+    "**/*.pkl",
+    "**/*.py",
+    "**/__pycache__/**"
+  ]
+}
